@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src * 'unsafe-inline' 'unsafe-eval' data: blob:;">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="小張坪數計算機">
+
+    <title>小張坪數計算機 (V16 極速專業版)</title>
+    <style>
+        /* ================= 全局設定 ================= */
+        * { box-sizing: border-box; }
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, "Microsoft JhengHei", "Segoe UI", Roboto, Helvetica, Arial, sans-serif; 
+            padding: 15px; 
+            padding-top: env(safe-area-inset-top, 20px); 
+            background-color: #f0f2f5; 
+            color: #333; 
+            margin: 0; 
+            padding-bottom: 140px;
+        }
+        .container { max-width: 1000px; margin: 0 auto; }
+        
+        .header-box { text-align: center; margin-bottom: 20px; margin-top: 10px; }
+        h2 { color: #2c3e50; margin: 10px 0; font-weight: 900; letter-spacing: 1px; font-size: 1.6em; }
+        .tip { 
+            background-color: #fff3cd; color: #856404; display: inline-block; 
+            padding: 8px 15px; border-radius: 8px; font-size: 0.9em; 
+            margin-bottom: 15px; border: 1px solid #ffeeba; text-align: left;
+        }
+
+        .btn-reset {
+            background-color: #c0392b; color: white; border: none; padding: 10px 25px;
+            border-radius: 50px; cursor: pointer; font-size: 1em; font-weight: bold;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1); transition: 0.2s;
+            display: inline-flex; align-items: center; gap: 8px;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .btn-reset:active { transform: scale(0.95); }
+
+        .btn-add { 
+            width: 100%; padding: 15px; background-color: #fff; border: none; border-top: 1px solid #eee; 
+            color: #27ae60; font-weight: bold; cursor: pointer; font-size: 1.1em; transition: 0.2s;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .btn-add:active { background-color: #f0fff4; }
+
+        .btn-del { 
+            background: #fff5f5; color: #c0392b; border: 1px solid #ffcdd2; 
+            border-radius: 6px; padding: 8px 12px; cursor: pointer; font-size: 0.9em; transition: 0.2s;
+            min-width: 60px;
+        }
+
+        .btn-plus {
+            background-color: #ecf0f1; border: 1px solid #bdc3c7; color: #2c3e50;
+            width: 45px; border-radius: 6px; font-size: 1.5em; font-weight: bold;
+            cursor: pointer; display: flex; align-items: center; justify-content: center;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .btn-plus:active { background-color: #bdc3c7; }
+
+        .section-card { background: white; border-radius: 12px; margin-bottom: 20px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.06); border: 1px solid #e1e4e8; }
+        
+        .section-header { 
+            background-color: #f8f9fa; padding: 15px; border-bottom: 1px solid #e1e4e8; 
+            display: flex; justify-content: space-between; align-items: center; 
+            flex-wrap: wrap; gap: 5px;
+        }
+        .section-title { font-weight: bold; font-size: 1.1em; display: flex; align-items: center; gap: 8px; }
+        .section-subtotal { font-weight: bold; color: #2980b9; font-size: 1em; }
+
+        table { width: 100%; border-collapse: collapse; }
+        input { 
+            padding: 10px; text-align: center; border: 1px solid #dfe1e5; border-radius: 6px; 
+            outline: none; font-size: 16px; width: 100%; background: #fff;
+            -webkit-appearance: none; margin: 0;
+        }
+        input:focus { border-color: #3498db; box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2); }
+        input.area-input { font-weight: bold; color: #2c3e50; background-color: #fdfdfd; }
+        .input-group-area { display: flex; gap: 5px; }
+        .ratio-group { display: flex; align-items: center; gap: 5px; }
+        .divider { color: #aaa; font-size: 1.2em; }
+        .row-result { font-weight: bold; color: #e74c3c; font-size: 1.2em; text-align: center; display: block;}
+        .mobile-label { display: none; font-size: 0.85em; color: #7f8c8d; margin-bottom: 4px; }
+
+        @media (min-width: 769px) {
+            th { background-color: #fafbfc; color: #586069; font-size: 0.9em; padding: 12px; border-bottom: 1px solid #e1e4e8; text-align: center; }
+            td { padding: 12px; border-bottom: 1px solid #eee; text-align: center; vertical-align: middle; }
+            input[type="number"], input[type="text"] { width: 80px; }
+            input.area-input { width: 140px; }
+            .btn-plus { display: none; }
+        }
+        @media (max-width: 768px) {
+            .container { padding: 0; }
+            h2 { font-size: 1.4em; }
+            thead { display: none; }
+            tr {
+                display: flex; flex-wrap: wrap; background: #fff; margin: 10px; padding: 15px;
+                border: 1px solid #eee; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.03);
+            }
+            td { display: block; width: 100%; padding: 5px 0; border: none; text-align: left; }
+            td:nth-child(1) { width: 100%; margin-bottom: 10px; }
+            td:nth-child(2), td:nth-child(3) { width: 50%; padding-right: 5px; }
+            td:nth-child(3) { padding-right: 0; padding-left: 5px; }
+            td:nth-child(4) { width: 70%; display: flex; align-items: center; justify-content: flex-start; gap: 10px;}
+            td:nth-child(5) { width: 30%; text-align: right;}
+            .mobile-label { display: block; }
+            .row-result::before { content: "換算: "; color: #333; font-weight: normal; font-size: 0.8em; }
+            .row-result { text-align: left; }
+            .btn-del { width: 100%; padding: 10px; font-size: 1em; }
+        }
+
+        .dashboard {
+            position: fixed; bottom: 0; left: 0; width: 100%;
+            background: #2c3e50; color: white;
+            padding: 10px 5px 25px 5px; 
+            padding-bottom: calc(20px + env(safe-area-inset-bottom));
+            box-shadow: 0 -4px 15px rgba(0,0,0,0.2);
+            z-index: 1000;
+        }
+        .dashboard-content {
+            max-width: 1000px; margin: 0 auto; 
+            display: flex; justify-content: space-between; align-items: flex-start;
+        }
+        .dash-item { text-align: center; flex: 1; border-right: 1px solid rgba(255,255,255,0.15); padding: 0 2px; }
+        .dash-item:last-child { border-right: none; }
+        .dash-label { font-size: 0.75em; color: #bdc3c7; margin-bottom: 3px; display: block;}
+        .dash-value { font-size: 1.3em; font-weight: bold; font-family: Consolas, monospace; display: block; line-height: 1.2;}
+        .val-land { color: #2ecc71; }
+        .val-legal { color: #3498db; }
+        .val-total { color: #f1c40f; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header-box">
+        <h2>小張坪數計算機 <span style="font-size:0.6em; background:#2ecc71; color:white; padding:2px 6px; border-radius:4px; vertical-align:middle;">V16 極速</span></h2>
+        <div class="tip">💡 點擊「+」號按鈕即可在手機鍵盤上連續加總面積。</div>
+        <button class="btn-reset" onclick="resetAll()">
+            <span>🔄</span> 清空重算
+        </button>
+    </div>
+
+    <div class="section-card">
+        <div class="section-header">
+            <span class="section-title" style="color:#27ae60">🌿 土地坪數</span>
+            <span class="section-subtotal">小計: <span id="sub-land">0.00</span> 坪</span>
+        </div>
+        <table>
+            <thead><tr><th width="30%">面積 (m²)</th><th width="25%">持分一</th><th width="25%">持分二</th><th width="15%">坪數</th><th width="5%"></th></tr></thead>
+            <tbody id="tbody-land"></tbody>
+        </table>
+        <button class="btn-add" onclick="addNewRow('tbody-land', false)">+ 新增一筆</button>
+    </div>
+
+    <div class="section-card">
+        <div class="section-header">
+            <span class="section-title" style="color:#2980b9">🏠 主建物</span>
+            <span class="section-subtotal">小計: <span id="sub-main">0.00</span> 坪</span>
+        </div>
+        <table>
+            <thead><tr><th width="30%">面積 (m²)</th><th width="25%">持分一</th><th width="25%">持分二</th><th width="15%">坪數</th><th width="5%"></th></tr></thead>
+            <tbody id="tbody-main"></tbody>
+        </table>
+        <button class="btn-add" onclick="addNewRow('tbody-main', true)">+ 新增一筆</button>
+    </div>
+
+    <div class="section-card">
+        <div class="section-header">
+            <span class="section-title" style="color:#8e44ad">📦 附屬建物</span>
+            <span class="section-subtotal">小計: <span id="sub-annex">0.00</span> 坪</span>
+        </div>
+        <table>
+            <thead><tr><th width="30%">面積 (m²)</th><th width="25%">持分一</th><th width="25%">持分二</th><th width="15%">坪數</th><th width="5%"></th></tr></thead>
+            <tbody id="tbody-annex"></tbody>
+        </table>
+        <button class="btn-add" onclick="addNewRow('tbody-annex', true)">+ 新增一筆</button>
+    </div>
+
+    <div class="section-card">
+        <div class="section-header">
+            <span class="section-title" style="color:#7f8c8d">🏢 公設坪數</span>
+            <span class="section-subtotal">小計: <span id="sub-public">0.00</span> 坪</span>
+        </div>
+        <table>
+            <thead><tr><th width="30%">面積 (m²)</th><th width="25%">持分一</th><th width="25%">持分二</th><th width="15%">坪數</th><th width="5%"></th></tr></thead>
+            <tbody id="tbody-public"></tbody>
+        </table>
+        <button class="btn-add" onclick="addNewRow('tbody-public', false)">+ 新增一筆</button>
+    </div>
+
+    <div class="section-card">
+        <div class="section-header">
+            <span class="section-title" style="color:#e67e22">🔨 增建坪數</span>
+            <span class="section-subtotal">小計: <span id="sub-add">0.00</span> 坪</span>
+        </div>
+        <table>
+            <thead><tr><th width="30%">面積 (m²)</th><th width="25%">持分一</th><th width="25%">持分二</th><th width="15%">坪數</th><th width="5%"></th></tr></thead>
+            <tbody id="tbody-add"></tbody>
+        </table>
+        <button class="btn-add" onclick="addNewRow('tbody-add', true)">+ 新增一筆</button>
+    </div>
+
+</div>
+
+<div class="dashboard">
+    <div class="dashboard-content">
+        <div class="dash-item">
+            <span class="dash-label">🌿 土地總坪</span>
+            <span class="dash-value val-land" id="total-land">0.00</span>
+        </div>
+        <div class="dash-item">
+            <span class="dash-label">📜 建物權狀</span>
+            <span class="dash-value val-legal" id="total-legal">0.00</span>
+        </div>
+        <div class="dash-item">
+            <span class="dash-label">🏠 總使用坪</span>
+            <span class="dash-value val-total" id="total-all">0.00</span>
+        </div>
+    </div>
+</div>
+
+<script>
+    function parseAreaInput(val) {
+        if (!val) return 0;
+        const cleanVal = val.toString().replace(/[^0-9\+\-\*\/\.\(\)]/g, '');
+        try { return new Function('return ' + cleanVal)() || 0; } catch (e) { return 0; }
+    }
+
+    function insertPlus(btn) {
+        const input = btn.previousElementSibling;
+        input.value += "+";
+        input.focus(); 
+    }
+
+    function addNewRow(tbodyId, isBuildingDefault) {
+        const tbody = document.getElementById(tbodyId);
+        const tr = document.createElement('tr');
+        const defVal = isBuildingDefault ? 1 : '';
+        tr.innerHTML = `
+            <td>
+                <span class="mobile-label">輸入面積 (m²)</span>
+                <div class="input-group-area">
+                    <input type="text" class="area-input" placeholder="例: 15" inputmode="decimal" autocomplete="off" oninput="calculate()">
+                    <button class="btn-plus" onclick="insertPlus(this)">+</button>
+                </div>
+            </td>
+            <td>
+                <span class="mobile-label">持分 1 (分子/分母)</span>
+                <div class="ratio-group">
+                    <input type="number" class="n1" value="${defVal}" placeholder="1" inputmode="decimal" autocomplete="off" oninput="calculate()">
+                    <span class="divider">/</span>
+                    <input type="number" class="d1" value="${defVal}" placeholder="1" inputmode="decimal" autocomplete="off" oninput="calculate()">
+                </div>
+            </td>
+            <td>
+                <span class="mobile-label">持分 2 (若無免填)</span>
+                <div class="ratio-group">
+                    <input type="number" class="n2" placeholder="1" inputmode="decimal" autocomplete="off" oninput="calculate()">
+                    <span class="divider">/</span>
+                    <input type="number" class="d2" placeholder="1" inputmode="decimal" autocomplete="off" oninput="calculate()">
+                </div>
+            </td>
+            <td><span class="row-result">0.00</span></td>
+            <td><button class="btn-del" onclick="removeRow(this)">刪除</button></td>
+        `;
+        tbody.appendChild(tr);
+    }
+
+    function removeRow(btn) {
+        const row = btn.closest('tr');
+        row.remove();
+        calculate();
+    }
+
+    function getSectionTotal(tbodyId, outputId) {
+        let total = 0;
+        const tbody = document.getElementById(tbodyId);
+        if(!tbody) return 0;
+        const rows = tbody.querySelectorAll('tr');
+        rows.forEach(row => {
+            const areaStr = row.querySelector('.area-input').value;
+            const m2 = parseAreaInput(areaStr);
+            let n1 = parseFloat(row.querySelector('.n1').value);
+            let d1 = parseFloat(row.querySelector('.d1').value);
+            let n2 = parseFloat(row.querySelector('.n2').value);
+            let d2 = parseFloat(row.querySelector('.d2').value);
+            if (isNaN(n1)) n1 = 1; 
+            if (isNaN(d1) || d1 === 0) d1 = 1;
+            if (isNaN(n2)) n2 = 1; 
+            if (isNaN(d2) || d2 === 0) d2 = 1;
+            let rawPing = m2 * (n1 / d1) * (n2 / d2) * 0.3025;
+            let roundedPing = Math.round(rawPing * 100) / 100;
+            const resultCell = row.querySelector('.row-result');
+            if(resultCell) resultCell.innerText = roundedPing.toFixed(2);
+            total += roundedPing;
+        });
+        const subLabel = document.getElementById(outputId);
+        if(subLabel) subLabel.innerText = total.toFixed(2);
+        return total;
+    }
+
+    function calculate() {
+        let sumLand = getSectionTotal('tbody-land', 'sub-land');
+        let sumMain = getSectionTotal('tbody-main', 'sub-main');
+        let sumAnnex = getSectionTotal('tbody-annex', 'sub-annex');
+        let sumPublic = getSectionTotal('tbody-public', 'sub-public');
+        let sumAdd = getSectionTotal('tbody-add', 'sub-add');
+        let totalLegal = sumMain + sumAnnex + sumPublic; 
+        let totalAll = totalLegal + sumAdd; 
+        document.getElementById('total-land').innerText = sumLand.toFixed(2);
+        document.getElementById('total-legal').innerText = totalLegal.toFixed(2);
+        document.getElementById('total-all').innerText = totalAll.toFixed(2);
+    }
+
+    // ★★★ V16 關鍵技術：原地歸零 (不刷新、不刪除第一列) ★★★
+    function resetAll() {
+        if (!confirm("⚠️ 確定要清空所有資料嗎？")) return;
+
+        // 1. 先讓所有焦點離開，避免 EXE 輸入法當機
+        if (document.activeElement) {
+            document.activeElement.blur();
+        }
+
+        const sections = [
+            { id: 'tbody-land', isBuild: false }, { id: 'tbody-main', isBuild: true },
+            { id: 'tbody-annex', isBuild: true }, { id: 'tbody-public', isBuild: false },
+            { id: 'tbody-add', isBuild: true }
+        ];
+
+        sections.forEach(sec => {
+            const tbody = document.getElementById(sec.id);
+            const rows = tbody.querySelectorAll('tr');
+
+            // 2. 刪除多餘的列 (從第2列開始刪)
+            for (let i = rows.length - 1; i > 0; i--) {
+                rows[i].remove();
+            }
+
+            // 3. 處理第一列 (不刪除 HTML，只清空值)
+            if (rows.length > 0) {
+                const firstRow = rows[0];
+                const inputs = firstRow.querySelectorAll('input');
+                
+                inputs.forEach(input => {
+                    // 根據 class 判斷要填入預設值 1 還是清空
+                    if (input.classList.contains('n1') || input.classList.contains('d1')) {
+                         input.value = sec.isBuild ? '1' : '';
+                    } else if (input.classList.contains('n2') || input.classList.contains('d2')) {
+                         input.value = '';
+                    } else if (input.classList.contains('area-input')) {
+                         input.value = '';
+                    }
+                });
+
+                // 重置結果文字
+                const res = firstRow.querySelector('.row-result');
+                if(res) res.innerText = '0.00';
+            } else {
+                // 如果意外空了，補一列
+                addNewRow(sec.id, sec.isBuild);
+            }
+        });
+
+        calculate();
+    }
+
+    // 初始化
+    window.onload = function() {
+        const sections = [
+            { id: 'tbody-land', isBuild: false }, { id: 'tbody-main', isBuild: true },
+            { id: 'tbody-annex', isBuild: true }, { id: 'tbody-public', isBuild: false },
+            { id: 'tbody-add', isBuild: true }
+        ];
+        sections.forEach(sec => {
+            const tbody = document.getElementById(sec.id);
+            if(tbody.children.length === 0) {
+                addNewRow(sec.id, sec.isBuild);
+            }
+        });
+    }
+</script>
+
+</body>
+</html>
